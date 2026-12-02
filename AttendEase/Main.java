@@ -50,7 +50,6 @@ public class Main {
         }
     }
 
-    // First-run account setup. The password is stored as a salted PBKDF2 hash.
     private static void createTeacherAccount() throws IOException {
         System.out.println("\nFIRST-TIME SETUP");
         System.out.println("Create the teacher account used to access AttendEase.");
@@ -122,7 +121,7 @@ public class Main {
             }
 
             failedAttempts++;
-            System.out.println("Login failed."); // Generic message: does not reveal which field was wrong.
+            System.out.println("Login failed."); // Generic message does not reveal which field was wrong
             if (failedAttempts >= MAX_LOGIN_ATTEMPTS) {
                 failedAttempts = 0;
                 lockedUntil = System.currentTimeMillis() + LOCKOUT_MILLIS;
@@ -353,7 +352,7 @@ public class Main {
         return null;
     }
 
-    // Recursion is used to re-prompt after invalid menu input (required course concept).
+    // Recursion is used to re-prompt after invalid menu input
     private static int readMenuChoice(String prompt, int min, int max) {
         System.out.print(prompt);
         String value = INPUT.nextLine().trim();
@@ -374,7 +373,7 @@ public class Main {
                 int value = Integer.parseInt(INPUT.nextLine().trim());
                 if (value >= min && value <= max) return value;
             } catch (NumberFormatException ignored) {
-                // Continue to the safe validation message.
+                // Continue to the safe validation message
             }
             System.out.println("Please enter a whole number between " + min + " and " + max + ".");
         }
@@ -431,7 +430,7 @@ public class Main {
                 records.add(new AttendanceRecord(LocalDate.parse(p[0]), p[1], p[2],
                         LocalTime.parse(p[3]), Integer.parseInt(p[4])));
             } catch (RuntimeException ignored) {
-                // Ignore malformed records instead of crashing the application.
+                // Ignore malformed records instead of crashing the application
             }
         }
     }
