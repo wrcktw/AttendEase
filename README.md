@@ -1,82 +1,40 @@
 # AttendEase
 
-A console-based Java attendance manager for a teacher. Single file (`Main.java`), no external libraries, data stored in plain text files.
+A console attendance manager for a teacher, written in Java. It's one file (`Main.java`), uses no external libraries, and saves everything to plain text files.
 
-## Requirements
+## Running it
 
-- Java JDK 17 or newer (needs `javac` to compile, not just the JRE)
-- A terminal (VS Code's built-in terminal works fine)
+You need JDK 17 or newer (check with `javac -version`). From inside the `AttendEase` folder:
 
-Check your version with:
+    javac Main.java
+    java Main
 
-    java -version
-    javac -version
+The first time you run it, it asks you to set a teacher username and password. After that you log in every time. Run it from inside the project folder, because the program looks for its `data` folder in the current directory.
 
-## How to run
+## What it does
 
-1. Extract the ZIP to a folder.
-2. Open the `AttendEase` folder in VS Code (File > Open Folder), or `cd` into it in any terminal.
-3. Compile and run:
+- **Login:** the password is hashed with a salt before saving, so it's never stored in plain text. Five wrong attempts locks the account for 60 seconds, and restarting the program doesn't reset that.
+- **Students:** add a student (ID and name) and list all students. Duplicate IDs are rejected.
+- **Attendance:** record a student as present or absent for a date. A student only counts as present if they attended at least 30 minutes, otherwise they're saved as absent. You can't record the same student twice on one date.
+- **View and correct:** search records by student ID, date, or both, and fix a record if you made a mistake.
+- **Summary:** pick a start and end date to see how many present and absent records there are, and the attendance percentage.
 
-       javac Main.java
-       java Main
+## Where the data goes
 
-On the first run the program asks you to create the teacher username and password. After that, it asks you to sign in every time.
+The program creates a `data/` folder next to `Main.java`:
 
-Run it from inside the `AttendEase` folder so the `data` folder is created and found in the same place each time.
+- `teacher.txt` holds the username, salt, password hash, and lockout info
+- `students.txt` holds one student per line as `id|name`
+- `attendance.txt` holds one record per line as `date|id|status|check-in|minutes`
 
-## Data storage
+If you delete the `data` folder you lose all records. Deleting only `teacher.txt` resets the teacher account. `data/` is in `.gitignore` so student records don't get committed.
 
-The program creates a `data/` folder automatically next to `Main.java`:
+## Not done yet
 
-| File             | Contents                                                      |
-|------------------|---------------------------------------------------------------|
-| `teacher.txt`    | `username\|salt\|hash\|failed attempts\|locked until` (never the password) |
-| `students.txt`   | One student per line: `id\|name`                              |
-| `attendance.txt` | One record per line: `date\|id\|status\|check-in\|minutes`    |
+Face recognition isn't included. It was an optional idea in my Milestone 1 proposal, so attendance is entered manually for now. I'm planning to look at it for Milestone 3.
 
-Keep this folder with your project or your students and attendance records are lost. Delete `data/teacher.txt` to reset the teacher account. `data/` is listed in `.gitignore` so real records are never committed.
-
-## Features
-
-### 1. Teacher account and secure login
-- **First-run setup:** creates the teacher username and password (minimum 8 characters, entered twice to confirm).
-- **Hidden typing:** passwords are not shown on screen when you run the program in a real terminal. Some IDE consoles cannot hide input, so the program prints a notice at startup in that case.
-- **Password protection:** the password is never stored. Only a salted PBKDF2-HMAC-SHA256 hash is saved (120,000 iterations, random 16-byte salt).
-- **Generic failure message:** a wrong login always says only "Login failed.", so it does not reveal whether the username or the password was wrong.
-- **Lockout:** after five consecutive failed attempts the account is locked for 60 seconds, with a live countdown. The lockout is saved to `teacher.txt`, so closing and reopening the program does not clear it.
-
-### 2. Manage students (menu option 1)
-- **Add student:** asks for a student ID and full name. Blank fields are rejected, duplicate IDs are rejected, and the `|` character is not allowed (it is the file separator).
-- **List students:** shows every student's ID and name.
-
-### 3. Record attendance (menu option 2)
-- Choose a student by ID, enter the session date (`YYYY-MM-DD`) and mark Present or Absent.
-- For Present, enter the minutes the student attended. The check-in time is recorded automatically.
-- **30-minute rule:** a student only counts as PRESENT if they attended at least 30 minutes. Fewer minutes are saved as ABSENT, and the program tells you so.
-- **No duplicates:** only one record is allowed per student per date.
-
-### 4. View attendance and correct records (menu option 3)
-- **Search/filter:** by student ID, by date, by both, or leave both blank to see everything.
-- Each result shows date, ID, name, status, check-in time and minutes present.
-- **Correct a record:** after viewing, choose "Correct a record", enter the student ID and date, then set the new status and minutes. The 30-minute rule is applied again.
-
-### 5. Attendance summary (menu option 4)
-- Enter a start and end date.
-- Shows the number of Present and Absent records, the total, and the attendance percentage (two decimal places) for that period.
-
-### 6. Logout / Exit (menu options 5 and 6)
-- **Logout** ends the session. **Exit** closes the program.
-
-### Safe error messages
-The program never shows a Java stack trace. Unreadable data files, a damaged account file, input that ends unexpectedly (Ctrl+D / Ctrl+Z) or any other unexpected error produces a short, plain message and the program closes safely.
-
-### Input validation
-Every prompt is validated: menu choices must be in range, dates must be `YYYY-MM-DD`, numbers must be whole numbers in range, and text fields cannot be blank. Invalid input shows a message and asks again. The code uses `Scanner`, variables, `if/else`, `switch`, loops, methods and recursion (every re-prompt after invalid input).
+The 30-minute rule is set by `MIN_MINUTES` at the top of `Main.java` if you want to change it.
 
 ## Notes
 
-- **This is an educational prototype.**
-- Face recognition is **not** implemented in this Milestone 2 version. It was optional in the Milestone 1 proposal, and manual attendance is provided instead. It is planned for Milestone 3.
-- The 30-minute minimum is a prototype setting. To change it, edit `MIN_MINUTES` at the top of `Main.java`.
-- The ZIP contains no real student records. Data files are created locally when you run it.
+it was a group effort and we will have great improvements for the final presentation 
